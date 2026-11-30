@@ -13,20 +13,19 @@ import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.HttpServletResponse;
 
 import ch.ivyteam.ivy.environment.Ivy;
-import ch.ivyteam.ivy.scripting.exceptions.IvyScriptException;
-import ch.ivyteam.ivy.scripting.exceptions.compiler.IvyScriptParserException;
-import ch.ivyteam.ivy.scripting.expander.EmbeddedScriptExpanderFactory;
-import ch.ivyteam.ivy.scripting.expander.IEmbeddedScriptExpander;
-import ch.ivyteam.ivy.scripting.language.IIvyScriptContext;
-import ch.ivyteam.ivy.scripting.language.IIvyScriptEngine;
-import ch.ivyteam.ivy.scripting.types.IIvyClass;
-import ch.ivyteam.ivy.scripting.util.IvyScriptProcessVariables;
+import ch.ivyteam.ivy.process.program.exec.ProgramContext;
 
 public class RtfExpander {
 
+	private final ProgramContext context;
+
+	public RtfExpander(ProgramContext context) {
+		this.context = context;
+	}
+
 	// send rtf file as response to the web browser
-	public static void sendExpandedRtfFile(java.io.File file, Object in)
-			throws IOException, IvyScriptParserException, IvyScriptException {
+	public void sendExpandedRtfFile(java.io.File file, Object in)
+			throws IOException {
 		if (file == null) {
 			Ivy.log().error("Rtf template file is null");
 			return;
@@ -48,18 +47,22 @@ public class RtfExpander {
 		facesContext.responseComplete();
 	}
 
-	public static String expand(String text, Object in) throws IvyScriptParserException, IvyScriptException {
-		var request = Ivy.request();
-		if (request == null) {
-			throw new NullPointerException("Request is null.");
-		}
-		IEmbeddedScriptExpander macroExpander = EmbeddedScriptExpanderFactory.createExpander();
-		IIvyScriptContext context = request.getContext(null);
-		IIvyScriptEngine engine = request.getScriptEngine();
-		IIvyClass<?> data = engine.getClassRepository().getIvyClassOf(in);
-		context.declareVariable("in", data);
-		context.setObject(IvyScriptProcessVariables.IN.getVariableName(), in);
-
-		return macroExpander.expandEmbeddedScripts(text, context, engine, 50);
+	private String expand(String template, Object in) {
+		return context.script().variable("in", in).expandMacro(template);
 	}
+
+	// public static String expand(String text, Object in) throws IvyScriptParserException, IvyScriptException {
+	// var request = Ivy.request();
+	// if (request == null) {
+	// throw new NullPointerException("Request is null.");
+	// }
+	// IEmbeddedScriptExpander macroExpander = EmbeddedScriptExpanderFactory.createExpander();
+	// IIvyScriptContext context = request.getContext(null);
+	// IIvyScriptEngine engine = request.getScriptEngine();
+	// IIvyClass<?> data = engine.getClassRepository().getIvyClassOf(in);
+	// context.declareVariable("in", data);
+	// context.setObject(IvyScriptProcessVariables.IN.getVariableName(), in);
+
+	// return macroExpander.expandEmbeddedScripts(text, context, engine, 50);
+	// }
 }

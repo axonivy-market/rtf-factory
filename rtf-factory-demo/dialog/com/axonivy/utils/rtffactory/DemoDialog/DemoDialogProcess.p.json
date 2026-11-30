@@ -61,30 +61,6 @@
         "at" : { "x" : 224, "y" : 160 }
       }
     }, {
-      "id" : "f6",
-      "type" : "Script",
-      "name" : [
-        "Expand Rtf",
-        "and respond"
-      ],
-      "config" : {
-        "output" : {
-          "code" : [
-            "import com.axonivy.utils.rtffactory.RtfExpander;",
-            "import com.axonivy.utils.rtffactory.ExportFromCms;",
-            "",
-            "RtfExpander.sendExpandedRtfFile(ExportFromCms.export(\"document-template\", \"rtf\"), in);"
-          ]
-        },
-        "sudo" : true
-      },
-      "visual" : {
-        "at" : { "x" : 232, "y" : 248 }
-      },
-      "connect" : [
-        { "id" : "f10", "to" : "f9" }
-      ]
-    }, {
       "id" : "f7",
       "type" : "HtmlDialogEventStart",
       "name" : "create",
@@ -95,7 +71,7 @@
         "at" : { "x" : 96, "y" : 248 }
       },
       "connect" : [
-        { "id" : "f8", "to" : "f6" }
+        { "id" : "f12", "to" : "f11" }
       ]
     }, {
       "id" : "f9",
@@ -103,5 +79,21 @@
       "visual" : {
         "at" : { "x" : 368, "y" : 248 }
       }
+    }, {
+      "id" : "f11",
+      "type" : "ProgramInterface",
+      "config" : {
+        "javaClass" : "com.axonivy.utils.rtffactory.RtfProgramCall",
+        "userConfig" : {
+          "in" : "in",
+          "file" : "com.axonivy.utils.rtffactory.ExportFromCms.export(\"document-template\", \"rtf\")"
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 232, "y" : 368 }
+      },
+      "connect" : [
+        { "id" : "f13", "to" : "f9" }
+      ]
     } ]
 }

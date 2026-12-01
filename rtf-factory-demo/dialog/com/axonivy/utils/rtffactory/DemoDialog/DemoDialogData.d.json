@@ -11,8 +11,7 @@
     "type" : "File",
     "modifiers" : [ ]
   }, {
-    "name" : "fc",
-    "type" : "jakarta.faces.context.FacesContext",
+    "name" : "expanded",
     "modifiers" : [ ]
   } ]
 }

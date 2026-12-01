@@ -8,7 +8,7 @@ public class RtfEditor {
 
   public void editor(ProgramUiBuilder ui) {
     ui.scriptField("file").requireType(File.class).label("File").create();
-    ui.scriptField("in").requireType(Object.class).label("Data").create();  
+    ui.scriptField("document").requireType(String.class).label("Expanded Doc").create();
   }
 
 }

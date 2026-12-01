@@ -35,13 +35,18 @@ public class RtfExpander {
 
 	public static void send(String fileName, String expandedStr, FacesContext facesContext)
 			throws IOException {
+		if (expandedStr == null) {
+			Ivy.log().error("Expanded rtf content is null, nothing to send");
+			return;
+		}
+		byte[] content = expandedStr.getBytes();
 		HttpServletResponse response = (HttpServletResponse) facesContext.getExternalContext().getResponse();
 		response.reset();
 		response.setHeader(CONTENT_TYPE, TXT_AND_RTF_TYPE);
 		response.addHeader(CONTENT_DISPOSITION, ATTACHMENT_AND_FILENAME.concat(fileName));
-		response.setContentLength(expandedStr.length());
+		response.setContentLength(content.length);
 		OutputStream responseOutputStream = response.getOutputStream();
-		responseOutputStream.write(expandedStr.getBytes());
+		responseOutputStream.write(content);
 		responseOutputStream.flush();
 		responseOutputStream.close();
 		facesContext.responseComplete();

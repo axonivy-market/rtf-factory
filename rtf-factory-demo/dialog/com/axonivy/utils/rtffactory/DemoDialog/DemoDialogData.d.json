@@ -12,6 +12,7 @@
     "modifiers" : [ ]
   }, {
     "name" : "expanded",
+    "type" : "String",
     "modifiers" : [ ]
   } ]
 }

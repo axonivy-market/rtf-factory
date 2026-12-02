@@ -86,9 +86,8 @@
       "config" : {
         "javaClass" : "com.axonivy.utils.rtffactory.RtfProgramCall",
         "userConfig" : {
-          "in" : "in",
-          "file" : "com.axonivy.utils.rtffactory.ExportFromCms.export(\"document-template\", \"rtf\")",
-          "document" : "in.expanded"
+          "result" : "in.expanded",
+          "file" : "com.axonivy.utils.rtffactory.ExportFromCms.export(\"document-template\", \"rtf\")"
         }
       },
       "visual" : {

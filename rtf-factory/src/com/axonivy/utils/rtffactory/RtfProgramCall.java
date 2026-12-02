@@ -18,13 +18,13 @@ public class RtfProgramCall implements ProgramExecutor, ProgramEditorUi {
       public void execute(ProgramContext context) {
         RtfExpander rtfExpander = new RtfExpander(context);
         try {
-          File file = context.script().executeExpression(context.config().get(Constants.CONFIG_FILE), File.class).orElse(null);
+          File file = context.script().executeExpression(context.config().get(Constants.ConfigKey.FILE.getKey()), File.class).orElse(null);
           String expandedStr = rtfExpander.expand(file);
           if (expandedStr == null) {
             Ivy.log().error("Rtf expansion failed, document is not set");
             return;
           }
-          String assignExpression = context.config().get(Constants.CONFIG_DOCUMENT) + "=expanded;";
+          String assignExpression = context.config().get(Constants.ConfigKey.RESULT.getKey()) + "=expanded;";
           context.script().variable("expanded", expandedStr)
               .executeScript(assignExpression);
 

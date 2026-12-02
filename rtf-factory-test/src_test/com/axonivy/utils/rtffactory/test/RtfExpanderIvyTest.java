@@ -92,8 +92,8 @@ public class RtfExpanderIvyTest {
 		ScriptingService script = mock(ScriptingService.class);
 		when(context.config()).thenReturn(config);
 		when(context.script()).thenReturn(script);
-		when(config.get(Constants.CONFIG_FILE)).thenReturn("file-expression");
-		when(config.get(Constants.CONFIG_DOCUMENT)).thenReturn(document);
+		when(config.get(Constants.ConfigKey.FILE.getKey())).thenReturn("file-expression");
+		when(config.get(Constants.ConfigKey.RESULT.getKey())).thenReturn(document);
 		when(script.executeExpression("file-expression", File.class)).thenReturn(file);
 		when(script.variable(anyString(), any())).thenReturn(script);
 		return context;

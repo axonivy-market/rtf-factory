@@ -82,7 +82,7 @@
     }, {
       "id" : "f11",
       "type" : "ProgramInterface",
-      "name" : "render",
+      "name" : "Expand document",
       "config" : {
         "javaClass" : "com.axonivy.utils.rtffactory.RtfProgramCall",
         "userConfig" : {
@@ -99,7 +99,7 @@
     }, {
       "id" : "f15",
       "type" : "Script",
-      "name" : "send",
+      "name" : "Send file",
       "config" : {
         "output" : {
           "code" : [

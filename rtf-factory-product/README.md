@@ -19,25 +19,47 @@ Content objects from the CMS can be expanded with a macro that calls the cms.co 
 ```
 
 
+## Migration
+
+The methods `RtfExpander.sendExpandedRtfFile(...)` and `RtfExpander.expand(...)` were removed in 14.0.0, so a process that still calls them will not compile or run.
+
+The new implementation splits the work into two parts:
+
+- **Expand the file:** a Program Interface step (`RtfProgramCall`) loads the template from the `file` field, expands it with the process data, and stores the text in the `result` field.
+- **Get the file:** a Script step calls `RtfExpander.send(...)`, which sends the expanded text to the browser as a download.
+
+In your process, add a Program Interface activity
+   - Open the **Java Bean** tab and set the Java class to `com.axonivy.utils.rtffactory.RtfProgramCall`.
+
+![JavaBean-Tab](images/JavaBeanTab.png)
+
+   - Open the **Configuration** tab:
+     - **File:** Template file (.rtf) to expand, use ExportFromCms.export(...) to generate the template from CMS.
+     - **Result:** `in.expanded`, the variable that receives the expanded document.
+
+![Configuration-Tab](images/ConfigurationTab.png)
+
+
 ## Demo
 
-The RTF Factory provides a single method to generate and download a document. You will usually call this method in a user task.
+The RTF Factory provides a Program Interface element that expands a template and stores the result in your process data. A Script step then sends the document for download. You will usually call this in a user task.
 The document templates can be managed in the CMS or somewhere in the files system. 
 
 ![Demo-Dialog](images/DemoDialog.png)
 
-The complete script fragment that loads a template and calls the expander
+1. Add a **Program Interface** activity with the Java class `com.axonivy.utils.rtffactory.RtfProgramCall`.
+   - `File`: the template file, for example `ExportFromCms.export("my-document-template", "rtf")`
+   - `Result`: where the expanded document is stored, for example `in.expanded`
+2. Add a **Script** step after it to send the document:
 
 ```
-import ch.ivyteam.ivy.RtfFactory.ExportFromCms;
-import ch.ivyteam.ivy.RtfFactory.RtfExpander;
-RtfExpander.sendExpandedRtfFile(ExportFromCms.export("my-document-template", "rtf"), in);
+import jakarta.faces.context.FacesContext;
+import com.axonivy.utils.rtffactory.RtfExpander;
+RtfExpander.send("customer.rtf", in.expanded, FacesContext.getCurrentInstance());
 ```
+
+![Example-Process](images/ExampleProcess.png)
 
 The resulting sample document
 
 ![Generated-Document](images/GeneratedDocument.png)
-
-
-
-

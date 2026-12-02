@@ -9,57 +9,47 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 
+import ch.ivyteam.ivy.environment.Ivy;
+import ch.ivyteam.ivy.process.program.exec.ProgramContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.HttpServletResponse;
 
-import ch.ivyteam.ivy.environment.Ivy;
-import ch.ivyteam.ivy.scripting.exceptions.IvyScriptException;
-import ch.ivyteam.ivy.scripting.exceptions.compiler.IvyScriptParserException;
-import ch.ivyteam.ivy.scripting.expander.EmbeddedScriptExpanderFactory;
-import ch.ivyteam.ivy.scripting.expander.IEmbeddedScriptExpander;
-import ch.ivyteam.ivy.scripting.language.IIvyScriptContext;
-import ch.ivyteam.ivy.scripting.language.IIvyScriptEngine;
-import ch.ivyteam.ivy.scripting.types.IIvyClass;
-import ch.ivyteam.ivy.scripting.util.IvyScriptProcessVariables;
-
 public class RtfExpander {
 
+	private final ProgramContext context;
+
+	public RtfExpander(ProgramContext context) {
+		this.context = context;
+	}
+
 	// send rtf file as response to the web browser
-	public static void sendExpandedRtfFile(java.io.File file, Object in)
-			throws IOException, IvyScriptParserException, IvyScriptException {
+	public String expand(java.io.File file) throws IOException {
 		if (file == null) {
 			Ivy.log().error("Rtf template file is null");
-			return;
+			return null;
 		}
 
-		String str = new String(Files.readAllBytes(file.toPath()));
-		String expandedStr = expand(str, in);
+		String template = new String(Files.readAllBytes(file.toPath()));
+		return context.script().expandMacro(template);
+	}
 
-		FacesContext facesContext = FacesContext.getCurrentInstance();
+	public static void send(String fileName, String expandedStr, FacesContext facesContext)
+			throws IOException {
+		if (expandedStr == null) {
+			Ivy.log().error("Expanded rtf content is null, nothing to send");
+			return;
+		}
+		byte[] content = expandedStr.getBytes();
 		HttpServletResponse response = (HttpServletResponse) facesContext.getExternalContext().getResponse();
 		response.reset();
 		response.setHeader(CONTENT_TYPE, TXT_AND_RTF_TYPE);
-		response.addHeader(CONTENT_DISPOSITION, ATTACHMENT_AND_FILENAME.concat(file.getName()));
-		response.setContentLength(expandedStr.length());
+		response.addHeader(CONTENT_DISPOSITION, ATTACHMENT_AND_FILENAME.concat(fileName));
+		response.setContentLength(content.length);
 		OutputStream responseOutputStream = response.getOutputStream();
-		responseOutputStream.write(expandedStr.getBytes());
+		responseOutputStream.write(content);
 		responseOutputStream.flush();
 		responseOutputStream.close();
 		facesContext.responseComplete();
 	}
 
-	public static String expand(String text, Object in) throws IvyScriptParserException, IvyScriptException {
-		var request = Ivy.request();
-		if (request == null) {
-			throw new NullPointerException("Request is null.");
-		}
-		IEmbeddedScriptExpander macroExpander = EmbeddedScriptExpanderFactory.createExpander();
-		IIvyScriptContext context = request.getContext(null);
-		IIvyScriptEngine engine = request.getScriptEngine();
-		IIvyClass<?> data = engine.getClassRepository().getIvyClassOf(in);
-		context.declareVariable("in", data);
-		context.setObject(IvyScriptProcessVariables.IN.getVariableName(), in);
-
-		return macroExpander.expandEmbeddedScripts(text, context, engine, 50);
-	}
 }

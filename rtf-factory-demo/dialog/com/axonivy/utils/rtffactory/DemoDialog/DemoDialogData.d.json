@@ -10,5 +10,9 @@
     "name" : "file",
     "type" : "File",
     "modifiers" : [ ]
+  }, {
+    "name" : "expanded",
+    "type" : "String",
+    "modifiers" : [ ]
   } ]
 }

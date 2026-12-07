@@ -7,7 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.scripting.objects.File;
@@ -15,7 +15,7 @@ import ch.ivyteam.ivy.scripting.objects.File;
 public class ExportFromCms {
 
 	public static java.io.File export(String cmsUri, String ext) throws IOException {
-		var file = StringUtils.removeStart(cmsUri, SLASH) + DOT + ext;
+		var file = Strings.CS.removeStart(cmsUri, SLASH) + DOT + ext;
 		var tempFile = new File(file, true).getJavaFile();
 		tempFile.getParentFile().mkdirs();
 		var cov = Ivy.cms().root().child().file(cmsUri, ext).value().get();

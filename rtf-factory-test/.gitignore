@@ -13,3 +13,4 @@ target/
 
 # ivy
 classes/
+src_generated/
